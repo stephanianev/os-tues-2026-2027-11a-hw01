@@ -11,7 +11,7 @@ parse:
     xor rbx, rbx                ; резултат = 0
 .loop:
     xor rax, rax                ; нулираме целия rax
-    mov al, [rsi]               ; четем един байт (al е най- малката част от rax)
+    mov al, [rsi]               ; четем един байт (al е най- малката част от rax / [rsi] - чете съдържанието на адреса, а не самия адрес)
     cmp al, 0                   ; нулев байт ли е?
     je .done
     sub rax, 48                 ; в ASCII '0' = 48 => реалната стойност на цифрата
@@ -31,14 +31,33 @@ parse:
     ret
 
 print:
-    ; Поставете функцията print от задачата в час
+    mov rax, rbx                ; копие на числото, с което работим
+    mov rdi, buffer
+    add rdi, 20                 ; отместваме курзера към края на buffer
+    mov rcx, 10
+    xor r8, r8                  ; брояч за броя цифри
+.digit:
+    xor rdx, rdx                ; чистим делимото
+    div rcx                     ; rax = частно, rdx = остатък (разделяме числото на единици)
+    add dl, 48                  ; цифра -> ASCII (dl - най- ниския байт на rdx, защото остатъкът е под 10)
+    dec rdi                     ; мести курзера един символ назад
+    mov [rdi], dl               ; [rdi] - "запиши на адреса", а не "пренапиши адреса"
+    inc r8
+    cmp rax, 0
+    jne .digit
+
+    mov rsi, rdi                ; начало на текста
+    mov rdx, r8                 ; дължина
+    mov rax, 1                  ; sys_write
+    mov rdi, 1                  ; stdout
+    syscall
     ret
 
 _start:
     mov rsi, number
     call parse
 
-    ; Добавете 1 към полученото число
+    add rbx, 1
 
     call print
 
