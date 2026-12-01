@@ -8,7 +8,26 @@ section .text
     global _start
 
 parse:
-    ; Допълнете тук
+    xor rbx, rbx                ; резултат = 0
+.loop:
+    xor rax, rax                ; нулираме целия rax
+    mov al, [rsi]               ; четем един байт (al е най- малката част от rax)
+    cmp al, 0                   ; нулев байт ли е?
+    je .done
+    sub rax, 48                 ; в ASCII '0' = 48 => реалната стойност на цифрата
+
+    ; възможно е да се замести с imul rbx, rbx, 10
+    
+    mov rcx, rbx                ; rcx = x
+    add rbx, rbx                ; 2x
+    add rbx, rbx                ; 4x
+    add rbx, rcx                ; 5x
+    add rbx, rbx                ; 10x
+    add rbx, rax                ; + следващата цифрата
+
+    inc rsi
+    jmp .loop
+.done:
     ret
 
 print:
